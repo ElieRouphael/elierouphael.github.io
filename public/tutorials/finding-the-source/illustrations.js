@@ -1,7 +1,7 @@
 // Standalone SVG illustrations for the derivations. Coordinates are computed
 // at the current reading width, including when a figure is enlarged or saved.
 const inlineFigures=(()=>{
- const T='#007c76',B='#3658b0',O='#c14c1b',P='#8650a4',N='#173345',G='#536b7d',rule='#d6e3ea';
+ const T='#7b4205',B='#3057b1',O='#d13f0c',P='#a02a83',N='#1a1a1a',G='#5f5f5f',rule='#e0e0e0';
  const palette=[T,B,O,P],white='#fff',PI=Math.PI,rad=PI/180;
  const {abs,sqrt,sin,cos,exp,log,tanh,hypot,max,min}=Math;
  const f=(x,n=2)=>Number(x.toFixed(n)).toFixed(n);
@@ -23,7 +23,7 @@ const inlineFigures=(()=>{
  }
  const halo='paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round"';
  const line=(x,y,u,v,c=rule,w=1,dash='')=>'<line x1="'+rnd(x)+'" y1="'+rnd(y)+'" x2="'+rnd(u)+'" y2="'+rnd(v)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>';
- const box=(x,y,w,h,fill='#f3f8fa',r=6,stroke='none',attr='')=>'<rect x="'+rnd(x)+'" y="'+rnd(y)+'" width="'+rnd(w)+'" height="'+rnd(h)+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
+ const box=(x,y,w,h,fill='#f7f6f3',r=6,stroke='none',attr='')=>'<rect x="'+rnd(x)+'" y="'+rnd(y)+'" width="'+rnd(w)+'" height="'+rnd(h)+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
  const dot=(x,y,c=T,r=5,stroke=white)=>'<circle cx="'+rnd(x)+'" cy="'+rnd(y)+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="1.8"/>';
  const path=(points,c=T,w=2.6,fill='none',dash='')=>'<path d="M'+points.map(([x,y])=>rnd(x)+','+rnd(y)).join(' ')+(fill==='none'?'':'Z')+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(dash||'none')+'"/>';
  function arrow(x,y,u,v,c=T,w=2){
@@ -49,8 +49,8 @@ const inlineFigures=(()=>{
   const l=tiny?46:62,r=W-24,t=37,b=H-47,X=x=>l+(r-l)*(x-x0)/(x1-x0),Y=y=>b-(b-t)*(y-y0)/(y1-y0);
   const a={X,Y,l,r,t,b,x:px=>x0+(px-l)*(x1-x0)/(r-l),y:py=>y0+(b-py)*(y1-y0)/(b-t)};
   let axes=text(l,19,ylabel,N,12,650,'start')+text((r+l)/2,H-6,xlabel,N,12,600);
-  for(const x of xticks||range(x0,x1,4))axes+=line(X(x),t,X(x),b,x===0?'#9ab0bb':rule)+text(X(x),b+20,num(x),G,11);
-  for(const y of yticks||range(y0,y1,4))axes+=line(l,Y(y),r,Y(y),abs(y)<1e-10?'#9ab0bb':rule)+text(l-8,Y(y)+4,num(y),G,11,500,'end');
+  for(const x of xticks||range(x0,x1,4))axes+=line(X(x),t,X(x),b,x===0?'#a8a49e':rule)+text(X(x),b+20,num(x),G,11);
+  for(const y of yticks||range(y0,y1,4))axes+=line(l,Y(y),r,Y(y),abs(y)<1e-10?'#a8a49e':rule)+text(l-8,Y(y)+4,num(y),G,11,500,'end');
   const clip='view-'+uid;
   let art=under(a);
   for(const s of curves)art+=path(range(x0,x1,s.steps).map(x=>[X(x),Y(s.fn(x))]),s.c,2.7,'none',s.dash);
@@ -66,7 +66,7 @@ const inlineFigures=(()=>{
   const X=x=>l+(x-x0)*unit,Y=y=>b-(y-y0)*unit;
   const base=10**Math.floor(Math.log10(34/unit));
   const step=[1,2,2.5,5,10].find(v=>v*base*unit>=34)*base;
-  let s=box(X(x0),Y(y1),unit*(x1-x0),unit*(y1-y0),'#f4f8fa');
+  let s=box(X(x0),Y(y1),unit*(x1-x0),unit*(y1-y0),'#f7f6f3');
   for(let i=Math.ceil(x0/step-1e-8);i<=x1/step+1e-8;i++){
    const x=X(i*step);
    s+=line(x,Y(y0),x,Y(y1))+text(x,b+15,num(i*step),G,11);
@@ -75,7 +75,7 @@ const inlineFigures=(()=>{
    const y=Y(i*step);
    s+=line(X(x0),y,X(x1),y)+text(l-7,y+3,num(i*step),G,11,500,'end');
   }
-  s+=line(X(x0),Y(0),X(x1),Y(0),'#8da5b3',1.2)+line(X(0),Y(y0),X(0),Y(y1),'#8da5b3',1.2);
+  s+=line(X(x0),Y(0),X(x1),Y(0),'#9c9892',1.2)+line(X(0),Y(y0),X(0),Y(y1),'#9c9892',1.2);
   return s+text(W/2,H-6,xLabel,N,12,600)+text(W/2,15,yLabel,N,12,600)+draw({X,Y,unit,x:v=>x0+(v-l)/unit,y:v=>y0+(b-v)/unit});
  }
  // Mark the orthogonal projection without covering the endpoints.
@@ -92,7 +92,7 @@ const inlineFigures=(()=>{
  function heat(xv,yv,xlab,ylab,fn,marks){
   const cols=64,rows=36,l=42,t=15,r=W-20,b=H-48,dx=(r-l)/cols,dy=(b-t)/rows;
   const X=x=>l+(r-l)*(x-xv[0])/(xv[1]-xv[0]),Y=y=>b-(b-t)*(y-yv[0])/(yv[1]-yv[0]);
-  const fill=['#f3f8fa','#d1efee','#99dbd6','#59c4c0','#259da9','#107fab','#30549b','#2d3476','#221442'];
+  const fill=['#faf6f1','#f1e2d3','#e3c8ad','#d6b392','#b98a5c','#986434','#774312','#512b08','#2c1703'];
   let s='';
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
    const x=xv[0]+(xv[1]-xv[0])*(i+.5)/cols,y=yv[0]+(yv[1]-yv[0])*(j+.5)/rows;
@@ -119,7 +119,7 @@ const inlineFigures=(()=>{
  });
  add(2,1,'Balance a control volume','The patch starts with 10 units. Balance inflow and production against outflow so the amount stays constant.',['Inflow','Production','Outflow'],[['Inflow per second',0,8,1,4],['Outflow per second',0,10,1,5]],(a,b)=>{
   const m=10+a+2-b,L=.27*W,R=.73*W,y=.52*H,h=H*.49;
-  return [box(L,y-h/2,R-L,h,'#eff7fa',6,N)+box(L+1,y+h/2-h*m/20,R-L-2,h*m/20,T+'33',3)+
+  return [box(L,y-h/2,R-L,h,'#f7f6f3',6,N)+box(L+1,y+h/2-h*m/20,R-L-2,h*m/20,T+'33',3)+
    arrow(12,y,L-3,y,T,a)+arrow(R+3,y,W-12,y,O,b)+arrow(W/2,36,W/2,y-h/2-3,B,3)+
    text(W/2,23,'Source +2',B,13,650)+text(L/2,y-14,'In '+a,T,13,650)+text((W+R)/2,y-14,'Out '+b,O,13,650)+
    text(W/2,y-4,m+' units',N,18,700)+text(W/2,y+17,'after 1 s')+text(W/2,H-19,'Initial amount = 10',G), 'Change per second = '+a+' + 2 − '+b+' = '+(a+2-b)];
@@ -173,7 +173,7 @@ const inlineFigures=(()=>{
   const fn=x=>exp(-.5*(x/s)**2);
   return [graph('Measurement minus prediction','Relative likelihood',[-1,1],[0,1],[series(fn)],({X,Y,b})=>line(X(e),b,X(e),Y(fn(e)),B,2,'4 4')+dot(X(e),Y(fn(e)),B,6)), 'Misfit = '+f(.5*(e/s)**2)+'   ·   Relative likelihood = '+num(fn(e))];
  });
- add(5,3,'Drop a perpendicular to the model','Drag the orange point. The nearest prediction on the teal line gives the rate that minimises the squared distance to the data.',['Model q(1, 2)','Best fit','Data'],[['Reading 1',0,3,.05,1],['Reading 2',0,4,.05,3]],(a,b)=>{
+ add(5,3,'Drop a perpendicular to the model','Drag the orange point. The nearest prediction on the brown line gives the rate that minimises the squared distance to the data.',['Model q(1, 2)','Best fit','Data'],[['Reading 1',0,3,.05,1],['Reading 2',0,4,.05,3]],(a,b)=>{
   const q=(a+2*b)/5;
   const loss=z=>(a-z)**2+(b-2*z)**2;
   const width=W,height=H,stacked=W<525;
@@ -303,7 +303,7 @@ const inlineFigures=(()=>{
  });
  add(10,4,'Can the collocation points see the source?','A fixed sequence of uniform samples covers the 2 × 1 domain. The ring marks one source width. Widen it or add points and compare the actual count with its expectation.',['Within one width','Outside','Source centre'],[['Points',100,2000,100,1000],['Source width',.01,.12,.005,.03]],(n,s)=>{
   const rng=seed(10),w=min(W-28,(H-36)*2),u=w/2,l=(W-w)/2,t=(H-u)/2;
-  let art=box(l,t,w,u,'#f1f7fa',3,rule),hits=0,inside='';
+  let art=box(l,t,w,u,'#f7f6f3',3,rule),hits=0,inside='';
   for(let i=0;i<n;i++){
    const x=rng.rand()*2,y=rng.rand(),hit=hypot(x-.42,y-.43)<=s;
    if(hit){hits++;inside+=dot(l+u*x,t+u*(1-y),T,2.4,'none')}
@@ -334,7 +334,7 @@ const inlineFigures=(()=>{
    if(k)s+=text(l-12,H*.49+5,k===1?'×':'=',N,15,650);
    M.forEach((row,r)=>row.forEach((v,c)=>{
     const on=[r===i-1,c===j-1,r===i-1&&c===j-1][k];
-    s+=box(l+c*cw,t+r*ch,cw-2,ch-2,on?palette[k]:'#eef4f7',3)+text(l+(c+.5)*cw-1,t+(r+.5)*ch+3,num(v),on?white:N,tiny?10:13,on?700:500);
+    s+=box(l+c*cw,t+r*ch,cw-2,ch-2,on?palette[k]:'#f2f1ed',3)+text(l+(c+.5)*cw-1,t+(r+.5)*ch+3,num(v),on?white:N,tiny?10:13,on?700:500);
    }));
   });
   const a=A[i-1],b=D.map(row=>row[j-1]);
@@ -421,7 +421,7 @@ const inlineFigures=(()=>{
    const d=radius*r/800;
    for(let j=-90;j<=90;j+=k===4?1:2){
     const v=exp(-.5*((j-a)/s)**2);
-    art+=dot(x+d*sin(j*rad),y-d*cos(j*rad),v>.5?T:'#b6cbd3',(.9+v*.85)*(.55+.55*d/r),'none');
+    art+=dot(x+d*sin(j*rad),y-d*cos(j*rad),v>.5?T:'#cfcac3',(.9+v*.85)*(.55+.55*d/r),'none');
    }
   });
   return [art+arrow(x,y,x+r*sin(a*rad),y-r*cos(a*rad),B,2)+dot(x,y,O,6)+text(W/2,16,'Radii 50, 100, 200, 400 and 800 m',G,12,600),'545 sites   ·   Wind angle measured from the upward axis'];
@@ -443,8 +443,8 @@ const inlineFigures=(()=>{
   let art='';
   for(let i=count-1;i>=0;i--){
    const l=(W-w-(count-1)*dx)/2+i*dx,t=(H-w+(count-1)*dy)/2-i*dy;
-   art+=box(l,t,w,w,i?'#e1e9fa':'#d8f4ed',1,i?B:T);
-   for(let j=1;j<n;j++)art+=line(l+j*w/n,t,l+j*w/n,t+w,i?'#c3d1ef':'#72bbb0')+line(l,t+j*w/n,l+w,t+j*w/n,i?'#c3d1ef':'#72bbb0');
+   art+=box(l,t,w,w,i?'#e1e9fa':'#f6eadd',1,i?B:T);
+   for(let j=1;j<n;j++)art+=line(l+j*w/n,t,l+j*w/n,t+w,i?'#c3d1ef':'#d6b392')+line(l,t+j*w/n,l+w,t+j*w/n,i?'#c3d1ef':'#d6b392');
   }
   return [art+text(W/2,H-5,d<=3?'All slices shown':(n**(d-3)).toLocaleString('en-US')+' copies of this stack',G,12,600),(n**d).toLocaleString('en-US')+' cells   ·   '+(8*n**d).toLocaleString('en-US')+' bytes at 8 bytes per cell'];
  });
@@ -534,7 +534,7 @@ const inlineFigures=(()=>{
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="'+esc(d.title+' · '+metric)+'"><title>'+esc(d.title)+'</title>'+box(0,0,W,H,white,0)+art+'</svg>';
   return {svg,metric,pick,height:H};
  }
- const colors=d=>d.number==='5.3'?['#2d3476','#d1efee',O]:palette;
+ const colors=d=>d.number==='5.3'?['#512b08','#f1e2d3',O]:palette;
  const format=(value,step)=>f(value,(String(step).split('.')[1]||'').length);
  function savedFigure(d,values){
   const {svg,metric,height}=graphic(d,values,880);
@@ -546,7 +546,7 @@ const inlineFigures=(()=>{
   return '<svg xmlns="http://www.w3.org/2000/svg" width="920" height="'+(height+169)+'" viewBox="0 0 920 '+(height+169)+'" font-family="Segoe UI, Arial, sans-serif">'+
    box(0,0,920,height+169,white,0)+text(22,32,'Figure '+d.number+'   ·   '+d.title,N,21,700,'start')+
    text(22,57,parameters,G,15,500,'start')+'<g transform="translate(20 70)">'+svg+'</g>'+key+
-   box(18,height+119,884,38,'#ecf6f5')+text(460,height+144,metric,N,16,650)+'</svg>';
+   box(18,height+119,884,38,'#f6eee5')+text(460,height+144,metric,N,16,650)+'</svg>';
  }
  function download(d,values){
   const link=document.createElement('a');

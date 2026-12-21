@@ -7,7 +7,7 @@ const demos={
  9:['Learning rate stability',[['Step size α',.01,.3,.01,.08],['Steps',1,20,1,5]],(a,n)=>'Weight after '+n+' steps = '+((1-10*a)**n).toFixed(4),'For $L=5w^2$ and an initial weight of 1, each step multiplies the weight by $1-10\\alpha$. Try α just above 0.2.'],
  10:['Local source influence',[['Distance in source widths',0,6,.1,3]],r=>'Source relative to peak = '+Math.exp(-r*r/2).toFixed(8),'This shows the Gaussian forcing term alone. Watch how little of the peak is visible several widths away.'],
  11:['Branch and trunk',[['Branch b₁',-3,3,.1,2],['Branch b₂',-3,3,.1,-1],['Rate q',.5,2,.05,1.5]],(a,b,q)=>'Output = '+(q*(.6*a+.2*b)).toFixed(3),'Toy trunk values are (0.6, 0.2). Unconstrained network outputs can even go negative.'],
- 12:['POD projection',[['Modes kept',1,4,1,2]],n=>'Energy retained = '+[0,64,89,98,100][n]+'%','Toy squared singular values are 64, 25, 9 and 2. Teal bars show retained modes. Add modes in order of decreasing energy.'],
+ 12:['POD projection',[['Modes kept',1,4,1,2]],n=>'Energy retained = '+[0,64,89,98,100][n]+'%','Toy squared singular values are 64, 25, 9 and 2. Brown bars show retained modes. Add modes in order of decreasing energy.'],
  13:['Combined uncertainty',[['Noise σₙ',0,.1,.005,.04],['Model error σₘ',0,.1,.005,.03]],(a,b)=>'Effective standard deviation = '+Math.hypot(a,b).toFixed(4),'Assume independent errors at one sensor. Doubling both scales doubles the combined standard deviation.'],
  14:['Online time estimate',[['Cases',1,1000,1,50]],n=>'Table '+(.177*n).toFixed(2)+' s · DeepONet '+(.0699*n).toFixed(2)+' s · Plume '+(.0152*n).toFixed(2)+' s','Illustrative serial totals using Table 14.3 median times. Excludes training and table construction.'],
  15:['Matching a plume width',[['True K',.01,.04,.001,.015],['Assumed K',.01,.04,.001,.02]],(a,b)=>'Fitted distance = '+(a/b).toFixed(2)+' × true distance','Match the variance at a single cross-section, with equal wind speeds and initial widths.'],
@@ -58,8 +58,8 @@ function lab(title,controls,note,plume=false){
   const profile=$('#profilemode')?.getAttribute('aria-pressed')==='true';
   const parameters=inputs.map((el,i)=>el.parentElement.hidden?'':controls[i][0]+' = '+el.value).filter(Boolean);
   if(chapter===1)parameters.push('Diffusivity K = 0.02','Wind speed U = 1');
-  const legends={4:'Dashed line · Péclet threshold of 2',8:'Blue · Initial prediction      Orange · After one gradient step',12:'Teal · Retained modes      Grey · Discarded modes',14:'Online estimates from Table 14.3 · Setup time excluded'};
-  const legend=plume?(profile?'Solid · Downwind distance 0.5      Dashed · Downwind distance 1.0':'Orange · Source      Navy · Sensors      Dashed box · Search area      Colour scale · Square root'):legends[chapter];
+  const legends={4:'Dashed line · Péclet threshold of 2',8:'Blue · Initial prediction      Orange · After one gradient step',12:'Brown · Retained modes      Grey · Discarded modes',14:'Online estimates from Table 14.3 · Setup time excluded'};
+  const legend=plume?(profile?'Solid · Downwind distance 0.5      Dashed · Downwind distance 1.0':'Orange · Source      Black · Sensors      Dashed box · Search area      Colour scale · Square root'):legends[chapter];
   const image=plots.exportFigure(chapter,profile?'Crosswind concentration profiles':title,parameters.join('     ·     '),legend,
    w=>plume?(profile?plots.cross(w,values):plots.map(w,values).html):plots.chart(w,chapter,values));
   const file=new Blob([image],{type:'image/svg+xml;charset=utf-8'});
