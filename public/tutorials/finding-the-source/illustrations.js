@@ -1,8 +1,8 @@
 // Standalone SVG illustrations for the derivations. Coordinates are computed
 // at the current reading width, including when a figure is enlarged or saved.
 const inlineFigures=(()=>{
- const T='#7b4205',B='#3057b1',O='#d13f0c',P='#a02a83',N='#1a1a1a',G='#5f5f5f',rule='#e0e0e0';
- const palette=[T,B,O,P],white='#fff',PI=Math.PI,rad=PI/180;
+ const T='#2a78d6',B='#4a3aa7',O='#eb6834',P='#2e9a5f',N='#16202a',G='#6b7581',rule='#dcdfd8';
+ const palette=[T,B,O,P],white='#fbfbf8',PI=Math.PI,rad=PI/180;
  const {abs,sqrt,sin,cos,exp,log,tanh,hypot,max,min}=Math;
  const f=(x,n=2)=>Number(x.toFixed(n)).toFixed(n);
  const num=x=>abs(x)<1e-10?'0':String(+x.toPrecision(3));
@@ -18,12 +18,14 @@ const inlineFigures=(()=>{
   const list=defs[n]??=[];
   list.push({n,step,title,prompt,key,controls,render,id:'fig-'+n+'-'+(list.length+1),number:n+'.'+(list.length+1)});
  }
+ // Coloured words take the darker blue and orange, which are easier to read.
+ const inks={[T]:'#2159a8',[O]:'#b3541e'};
  function text(x,y,s,c=N,size=12,weight=500,anchor='middle',extra=''){
-  return '<text x="'+rnd(x)+'" y="'+rnd(y)+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+c+'" '+extra+'>'+esc(s)+'</text>';
+  return '<text x="'+rnd(x)+'" y="'+rnd(y)+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+(inks[c]||c)+'" '+extra+'>'+esc(s)+'</text>';
  }
- const halo='paint-order="stroke" stroke="white" stroke-width="4" stroke-linejoin="round"';
+ const halo='paint-order="stroke" stroke="'+white+'" stroke-width="4" stroke-linejoin="round"';
  const line=(x,y,u,v,c=rule,w=1,dash='')=>'<line x1="'+rnd(x)+'" y1="'+rnd(y)+'" x2="'+rnd(u)+'" y2="'+rnd(v)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>';
- const box=(x,y,w,h,fill='#f7f6f3',r=6,stroke='none',attr='')=>'<rect x="'+rnd(x)+'" y="'+rnd(y)+'" width="'+rnd(w)+'" height="'+rnd(h)+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
+ const box=(x,y,w,h,fill='#eef0ea',r=6,stroke='none',attr='')=>'<rect x="'+rnd(x)+'" y="'+rnd(y)+'" width="'+rnd(w)+'" height="'+rnd(h)+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
  const dot=(x,y,c=T,r=5,stroke=white)=>'<circle cx="'+rnd(x)+'" cy="'+rnd(y)+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="1.8"/>';
  const path=(points,c=T,w=2.6,fill='none',dash='')=>'<path d="M'+points.map(([x,y])=>rnd(x)+','+rnd(y)).join(' ')+(fill==='none'?'':'Z')+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(dash||'none')+'"/>';
  function arrow(x,y,u,v,c=T,w=2){
@@ -49,8 +51,8 @@ const inlineFigures=(()=>{
   const l=tiny?46:62,r=W-24,t=37,b=H-47,X=x=>l+(r-l)*(x-x0)/(x1-x0),Y=y=>b-(b-t)*(y-y0)/(y1-y0);
   const a={X,Y,l,r,t,b,x:px=>x0+(px-l)*(x1-x0)/(r-l),y:py=>y0+(b-py)*(y1-y0)/(b-t)};
   let axes=text(l,19,ylabel,N,12,650,'start')+text((r+l)/2,H-6,xlabel,N,12,600);
-  for(const x of xticks||range(x0,x1,4))axes+=line(X(x),t,X(x),b,x===0?'#a8a49e':rule)+text(X(x),b+20,num(x),G,11);
-  for(const y of yticks||range(y0,y1,4))axes+=line(l,Y(y),r,Y(y),abs(y)<1e-10?'#a8a49e':rule)+text(l-8,Y(y)+4,num(y),G,11,500,'end');
+  for(const x of xticks||range(x0,x1,4))axes+=line(X(x),t,X(x),b,x===0?'#a9b0b6':rule)+text(X(x),b+20,num(x),G,11);
+  for(const y of yticks||range(y0,y1,4))axes+=line(l,Y(y),r,Y(y),abs(y)<1e-10?'#a9b0b6':rule)+text(l-8,Y(y)+4,num(y),G,11,500,'end');
   const clip='view-'+uid;
   let art=under(a);
   for(const s of curves)art+=path(range(x0,x1,s.steps).map(x=>[X(x),Y(s.fn(x))]),s.c,2.7,'none',s.dash);
@@ -66,7 +68,7 @@ const inlineFigures=(()=>{
   const X=x=>l+(x-x0)*unit,Y=y=>b-(y-y0)*unit;
   const base=10**Math.floor(Math.log10(34/unit));
   const step=[1,2,2.5,5,10].find(v=>v*base*unit>=34)*base;
-  let s=box(X(x0),Y(y1),unit*(x1-x0),unit*(y1-y0),'#f7f6f3');
+  let s=box(X(x0),Y(y1),unit*(x1-x0),unit*(y1-y0),'#eef0ea');
   for(let i=Math.ceil(x0/step-1e-8);i<=x1/step+1e-8;i++){
    const x=X(i*step);
    s+=line(x,Y(y0),x,Y(y1))+text(x,b+15,num(i*step),G,11);
@@ -75,7 +77,7 @@ const inlineFigures=(()=>{
    const y=Y(i*step);
    s+=line(X(x0),y,X(x1),y)+text(l-7,y+3,num(i*step),G,11,500,'end');
   }
-  s+=line(X(x0),Y(0),X(x1),Y(0),'#9c9892',1.2)+line(X(0),Y(y0),X(0),Y(y1),'#9c9892',1.2);
+  s+=line(X(x0),Y(0),X(x1),Y(0),'#98a1aa',1.2)+line(X(0),Y(y0),X(0),Y(y1),'#98a1aa',1.2);
   return s+text(W/2,H-6,xLabel,N,12,600)+text(W/2,15,yLabel,N,12,600)+draw({X,Y,unit,x:v=>x0+(v-l)/unit,y:v=>y0+(b-v)/unit});
  }
  // Mark the orthogonal projection without covering the endpoints.
@@ -92,7 +94,7 @@ const inlineFigures=(()=>{
  function heat(xv,yv,xlab,ylab,fn,marks){
   const cols=64,rows=36,l=42,t=15,r=W-20,b=H-48,dx=(r-l)/cols,dy=(b-t)/rows;
   const X=x=>l+(r-l)*(x-xv[0])/(xv[1]-xv[0]),Y=y=>b-(b-t)*(y-yv[0])/(yv[1]-yv[0]);
-  const fill=['#faf6f1','#f1e2d3','#e3c8ad','#d6b392','#b98a5c','#986434','#774312','#512b08','#2c1703'];
+  const fill=figureScale;
   let s='';
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
    const x=xv[0]+(xv[1]-xv[0])*(i+.5)/cols,y=yv[0]+(yv[1]-yv[0])*(j+.5)/rows;
@@ -119,7 +121,7 @@ const inlineFigures=(()=>{
  });
  add(2,1,'Balance a control volume','The patch starts with 10 units. Balance inflow and production against outflow so the amount stays constant.',['Inflow','Production','Outflow'],[['Inflow per second',0,8,1,4],['Outflow per second',0,10,1,5]],(a,b)=>{
   const m=10+a+2-b,L=.27*W,R=.73*W,y=.52*H,h=H*.49;
-  return [box(L,y-h/2,R-L,h,'#f7f6f3',6,N)+box(L+1,y+h/2-h*m/20,R-L-2,h*m/20,T+'33',3)+
+  return [box(L,y-h/2,R-L,h,'#eef0ea',6,N)+box(L+1,y+h/2-h*m/20,R-L-2,h*m/20,T+'33',3)+
    arrow(12,y,L-3,y,T,a)+arrow(R+3,y,W-12,y,O,b)+arrow(W/2,36,W/2,y-h/2-3,B,3)+
    text(W/2,23,'Source +2',B,13,650)+text(L/2,y-14,'In '+a,T,13,650)+text((W+R)/2,y-14,'Out '+b,O,13,650)+
    text(W/2,y-4,m+' units',N,18,700)+text(W/2,y+17,'after 1 s')+text(W/2,H-19,'Initial amount = 10',G), 'Change per second = '+a+' + 2 − '+b+' = '+(a+2-b)];
@@ -173,7 +175,7 @@ const inlineFigures=(()=>{
   const fn=x=>exp(-.5*(x/s)**2);
   return [graph('Measurement minus prediction','Relative likelihood',[-1,1],[0,1],[series(fn)],({X,Y,b})=>line(X(e),b,X(e),Y(fn(e)),B,2,'4 4')+dot(X(e),Y(fn(e)),B,6)), 'Misfit = '+f(.5*(e/s)**2)+'   ·   Relative likelihood = '+num(fn(e))];
  });
- add(5,3,'Drop a perpendicular to the model','Drag the orange point. The nearest prediction on the brown line gives the rate that minimises the squared distance to the data.',['Model q(1, 2)','Best fit','Data'],[['Reading 1',0,3,.05,1],['Reading 2',0,4,.05,3]],(a,b)=>{
+ add(5,3,'Drop a perpendicular to the model','Drag the orange point. The nearest prediction on the blue line gives the rate that minimises the squared distance to the data.',['Model q(1, 2)','Best fit','Data'],[['Reading 1',0,3,.05,1],['Reading 2',0,4,.05,3]],(a,b)=>{
   const q=(a+2*b)/5;
   const loss=z=>(a-z)**2+(b-2*z)**2;
   const width=W,height=H,stacked=W<525;
@@ -191,7 +193,7 @@ const inlineFigures=(()=>{
   H=stacked?dy+H:height;
   return [geometry+'<g transform="translate('+dx+' '+dy+')">'+curve+'</g>','q̂ = '+f(q,3)+'   ·   Residual length = '+f(sqrt(loss(q)),3)+'   ·   Minimum squared error = '+f(loss(q),3)];
  });
- add(5,5,'Locate the valley of plausible sources','Darker cells fit the eight clean readings better after fitting rate at every position. Increase the noise scale and follow the long axis of the valley.',['Dark = high fit','Light = low fit','True release'],[['Noise scale (%)',3,20,1,7],['True x₀',.25,.75,.01,.42]],(p,x)=>{
+ add(5,5,'Locate the valley of plausible sources','The cells that stand out most fit the eight clean readings best, after fitting rate at every position. Increase the noise scale and follow the long axis of the valley.',['High fit','Low fit','True release'],[['Noise scale (%)',3,20,1,7],['True x₀',.25,.75,.01,.42]],(p,x)=>{
   const d=plots.readings(x,.43,1.25),s=max(...d)*p/100;
   let count=0;
   const fn=(a,b)=>{
@@ -225,7 +227,7 @@ const inlineFigures=(()=>{
   const z=x+(1-x*x)/(2*x);
   return [graph('Parameter x','Predicted reading',[0,2.4],[0,6],[series(t=>t*t),series(t=>x*x+2*x*(t-x),B,'6 4'),series(()=>1,O)],({X,Y})=>dot(X(x),Y(x*x),T,6)+line(X(z),Y(1),X(z),Y(z*z),B,2)+dot(X(z),Y(1),O)+dot(X(z),Y(z*z),B)), 'Updated x = '+f(z,3)+'   ·   New prediction = '+f(z*z,3)];
  });
- add(7,4,'Read a response table by column','Each column is a unit release at a different x₀ with y₀ fixed at 0.43. Select a release and read all eight station responses down that column. Darker cells mean larger readings.',['Unit readings','Selected column'],[['Column',1,10,1,5]],j=>{
+ add(7,4,'Read a response table by column','Each column is a unit release at a different x₀ with y₀ fixed at 0.43. Select a release and read all eight station responses down that column. The cells that stand out most have the largest readings.',['Unit readings','Selected column'],[['Column',1,10,1,5]],j=>{
   const l=41,t=30,dx=(W-105)/10,dy=(H-43)/8;
   let s=text(7,16,'x₀',N,12,600,'start')+text(W-28,16,'Value',B,11,600);
   for(let i=0;i<10;i++){
@@ -290,7 +292,7 @@ const inlineFigures=(()=>{
   const h=max(2,Math.ceil(max(...v,...g)));
   return [graph('Update number','Gradient and velocity',[1,16],[-2,h],[],({X,Y})=>[g,v].map((s,i)=>path(s.map((u,j)=>[X(j+1),Y(u)]),palette[i],2.2)+s.map((u,j)=>dot(X(j+1),Y(u),palette[i],3.8)).join('')).join(''),[1,4,8,12,16]),'Final velocity = '+f(v[15],3)+'   ·   Mean input gradient = 0.50'];
  });
- add(9,6,'A wave that hides between samples','The blue curve adds a high-frequency sine to the true signal. At eight equally spaced intervals the extra sine vanishes at every training point. Add samples to expose the difference.',['True signal','Candidate','Training samples'],[['Sample intervals',8,20,1,8],['Extra amplitude',0,.9,.05,.55]],(n,a)=>{
+ add(9,6,'A wave that hides between samples','The violet curve adds a high-frequency sine to the true signal. At eight equally spaced intervals the extra sine vanishes at every training point. Add samples to expose the difference.',['True signal','Candidate','Training samples'],[['Sample intervals',8,20,1,8],['Extra amplitude',0,.9,.05,.55]],(n,a)=>{
   const fn=x=>sin(2*PI*x),other=x=>fn(x)+a*sin(8*PI*x),xs=range(0,1,n);
   return [graph('Input x','Signal',[0,1],[-2,2],[series(fn),series(other,B,'6 3',240)],({X,Y})=>xs.map(x=>dot(X(x),Y(fn(x)),O,5)).join('')), 'Sample RMS error = '+f(sqrt(sum(xs.map(x=>(fn(x)-other(x))**2))/xs.length),3)+'   ·   Continuous RMS error = '+f(a/sqrt(2),3)];
  });
@@ -303,7 +305,7 @@ const inlineFigures=(()=>{
  });
  add(10,4,'Can the collocation points see the source?','A fixed sequence of uniform samples covers the 2 × 1 domain. The ring marks one source width. Widen it or add points and compare the actual count with its expectation.',['Within one width','Outside','Source centre'],[['Points',100,2000,100,1000],['Source width',.01,.12,.005,.03]],(n,s)=>{
   const rng=seed(10),w=min(W-28,(H-36)*2),u=w/2,l=(W-w)/2,t=(H-u)/2;
-  let art=box(l,t,w,u,'#f7f6f3',3,rule),hits=0,inside='';
+  let art=box(l,t,w,u,'#eef0ea',3,rule),hits=0,inside='';
   for(let i=0;i<n;i++){
    const x=rng.rand()*2,y=rng.rand(),hit=hypot(x-.42,y-.43)<=s;
    if(hit){hits++;inside+=dot(l+u*x,t+u*(1-y),T,2.4,'none')}
@@ -334,7 +336,7 @@ const inlineFigures=(()=>{
    if(k)s+=text(l-12,H*.49+5,k===1?'×':'=',N,15,650);
    M.forEach((row,r)=>row.forEach((v,c)=>{
     const on=[r===i-1,c===j-1,r===i-1&&c===j-1][k];
-    s+=box(l+c*cw,t+r*ch,cw-2,ch-2,on?palette[k]:'#f2f1ed',3)+text(l+(c+.5)*cw-1,t+(r+.5)*ch+3,num(v),on?white:N,tiny?10:13,on?700:500);
+    s+=box(l+c*cw,t+r*ch,cw-2,ch-2,on?palette[k]:'#eef0ea',3)+text(l+(c+.5)*cw-1,t+(r+.5)*ch+3,num(v),on?(k===2?'#16202b':white):N,tiny?10:13,on?700:500);
    }));
   });
   const a=A[i-1],b=D.map(row=>row[j-1]);
@@ -421,7 +423,7 @@ const inlineFigures=(()=>{
    const d=radius*r/800;
    for(let j=-90;j<=90;j+=k===4?1:2){
     const v=exp(-.5*((j-a)/s)**2);
-    art+=dot(x+d*sin(j*rad),y-d*cos(j*rad),v>.5?T:'#cfcac3',(.9+v*.85)*(.55+.55*d/r),'none');
+    art+=dot(x+d*sin(j*rad),y-d*cos(j*rad),v>.5?T:'#c3c9ce',(.9+v*.85)*(.55+.55*d/r),'none');
    }
   });
   return [art+arrow(x,y,x+r*sin(a*rad),y-r*cos(a*rad),B,2)+dot(x,y,O,6)+text(W/2,16,'Radii 50, 100, 200, 400 and 800 m',G,12,600),'545 sites   ·   Wind angle measured from the upward axis'];
@@ -443,12 +445,12 @@ const inlineFigures=(()=>{
   let art='';
   for(let i=count-1;i>=0;i--){
    const l=(W-w-(count-1)*dx)/2+i*dx,t=(H-w+(count-1)*dy)/2-i*dy;
-   art+=box(l,t,w,w,i?'#e1e9fa':'#f6eadd',1,i?B:T);
-   for(let j=1;j<n;j++)art+=line(l+j*w/n,t,l+j*w/n,t+w,i?'#c3d1ef':'#d6b392')+line(l,t+j*w/n,l+w,t+j*w/n,i?'#c3d1ef':'#d6b392');
+   art+=box(l,t,w,w,i?'#e5e2f3':'#dce9f8',1,i?B:T);
+   for(let j=1;j<n;j++)art+=line(l+j*w/n,t,l+j*w/n,t+w,i?'#c5bfe4':'#b5d1f3')+line(l,t+j*w/n,l+w,t+j*w/n,i?'#c5bfe4':'#b5d1f3');
   }
   return [art+text(W/2,H-5,d<=3?'All slices shown':(n**(d-3)).toLocaleString('en-US')+' copies of this stack',G,12,600),(n**d).toLocaleString('en-US')+' cells   ·   '+(8*n**d).toLocaleString('en-US')+' bytes at 8 bytes per cell'];
  });
- add(18,6,'Recover the release from two profiles','Keep the first width fixed and perturb the second variance. The same small change in the blue curve moves both the inferred source and diffusivity.',['Line at x = 1','Line at x = 1.6'],[['Second variance',.0429,.0549,.0001,.0489]],v=>{
+ add(18,6,'Recover the release from two profiles','Keep the first width fixed and perturb the second variance. The same small change in the violet curve moves both the inferred source and diffusivity.',['Line at x = 1','Line at x = 1.6'],[['Second variance',.0429,.0549,.0001,.0489]],v=>{
   const k=(v-.0249)/1.2,x=1-.024/(2*k);
   return [graph('Crosswind coordinate','Concentration',[0,1],[0,4],[series(y=>1.5*normal(y,.4,sqrt(.0249))),series(y=>1.5*normal(y,.4,sqrt(v)),B,'6 4')]),'Recovered K = '+f(k,4)+'   ·   x₀ = '+f(x,4)+'   ·   q = 1.50'];
  });
@@ -534,7 +536,7 @@ const inlineFigures=(()=>{
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="'+esc(d.title+' · '+metric)+'"><title>'+esc(d.title)+'</title>'+box(0,0,W,H,white,0)+art+'</svg>';
   return {svg,metric,pick,height:H};
  }
- const colors=d=>d.number==='5.3'?['#512b08','#f1e2d3',O]:palette;
+ const colors=d=>d.number==='5.3'?[figureScale[7],figureScale[1],O]:palette;
  const format=(value,step)=>f(value,(String(step).split('.')[1]||'').length);
  function savedFigure(d,values){
   const {svg,metric,height}=graphic(d,values,880);
@@ -546,7 +548,7 @@ const inlineFigures=(()=>{
   return '<svg xmlns="http://www.w3.org/2000/svg" width="920" height="'+(height+169)+'" viewBox="0 0 920 '+(height+169)+'" font-family="Segoe UI, Arial, sans-serif">'+
    box(0,0,920,height+169,white,0)+text(22,32,'Figure '+d.number+'   ·   '+d.title,N,21,700,'start')+
    text(22,57,parameters,G,15,500,'start')+'<g transform="translate(20 70)">'+svg+'</g>'+key+
-   box(18,height+119,884,38,'#f6eee5')+text(460,height+144,metric,N,16,650)+'</svg>';
+   box(18,height+119,884,38,'#dce9f8')+text(460,height+144,metric,N,16,650)+'</svg>';
  }
  function download(d,values){
   const link=document.createElement('a');
@@ -578,12 +580,13 @@ const inlineFigures=(()=>{
    button('zoom','Expand figure',expand)+'</div></div>'+
    '<strong id="'+d.id+'-title">'+esc(d.title)+'</strong><div class="viz-prompt">'+esc(d.prompt)+'</div></figcaption>'+
    '<div class="viz-canvas"><div class="viz-screen"></div><div class="viz-key">'+
-   d.key.map((s,i)=>'<span><i style="background:'+colors(d)[i]+'"></i>'+esc(s)+'</span>').join('')+
+   d.key.map(s=>'<span><i></i>'+esc(s)+'</span>').join('')+
    '</div></div><div class="viz-metric" role="status" aria-atomic="true"></div>'+
    '<div class="viz-knobs">'+knobs+'</div>'+
    '<details class="viz-math"><summary>Show the calculation</summary><div></div></details>'+
    '</figure><dialog class="viz-dialog" aria-label="'+esc(d.title)+'"></dialog>';
   const get=sel=>host.querySelector(sel);
+  const keys=host.querySelectorAll('.viz-key i');
   const fig=get('figure'),plot=get('.viz-screen'),metric=get('.viz-metric');
   const inputs=[...fig.querySelectorAll('input')],outputs=fig.querySelectorAll('output');
   const values=()=>inputs.map(input=>input.valueAsNumber);
@@ -601,7 +604,8 @@ const inlineFigures=(()=>{
    width=plot.clientWidth;
    heightLimit=limit();
    const next=graphic(d,values(),width,heightLimit);
-   plot.innerHTML=next.svg;
+   plot.innerHTML=figureTheme(next.svg);
+   keys.forEach((el,i)=>el.style.background=figureTheme(colors(d)[i]));
    metric.textContent=next.metric;
    drag=next.pick;
    inputs.forEach((el,i)=>{
@@ -653,13 +657,14 @@ const inlineFigures=(()=>{
   };
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
   draw();
-  return {plot,resize:()=>{if(width!==plot.clientWidth||heightLimit!==limit())draw()}};
+  return {plot,draw,resize:()=>{if(width!==plot.clientWidth||heightLimit!==limit())draw()}};
  }
- let watcher,onResize;
+ let watcher,onResize,views=[];
+ window.addEventListener('themechange',()=>views.forEach(v=>v.draw()));
  function mount(n){
   watcher?.disconnect();
   if(onResize)window.removeEventListener('resize',onResize);
-  const views=defs[n].map(create);
+  views=defs[n].map(create);
   onResize=()=>views.forEach(v=>v.resize());
   window.addEventListener('resize',onResize);
   watcher=new ResizeObserver(onResize);

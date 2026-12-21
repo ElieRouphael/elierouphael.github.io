@@ -3,11 +3,11 @@ const demos={
  5:['Fit two sensors',[['Reading 1',0,4,.1,1],['Reading 2',0,5,.1,3]],(a,b)=>{const q=Math.min(2,Math.max(.5,(a+2*b)/5));return 'q̂ = '+q.toFixed(2)+' · Squared error = '+((a-q)**2+(b-2*q)**2).toFixed(3)},'Hold the unit response at (1, 2). Try to make both residuals vanish while keeping $q$ inside the prior box.'],
  6:['Posterior odds',[['Misfit A',0,8,.1,1],['Misfit B',0,8,.1,3]],(a,b)=>'Probability of A = '+(100/(1+Math.exp(a-b))).toFixed(2)+'%','Assume exactly two possible releases with equal prior weight. Match the misfits, then move them apart.'],
  7:['Cost of a response table',[['Positions',1,10000,1,9801],['Sensors',1,100,1,8]],(p,m)=>p+' forward solves or '+m+' adjoint solves','Count linear solves only. The table still requires evaluating every source–sensor pair.'],
- 8:['One gradient step',[['Weight w',-2,2,.05,0],['Step size α',.01,1,.01,.1]],(w,a)=>{const y=Math.tanh(2*w),z=w-a*(y-1)*(1-y*y)*2;return 'New weight '+z.toFixed(3)+' · Prediction '+y.toFixed(3)+' → '+Math.tanh(2*z).toFixed(3)},'Keep $x=2$, $b=0$ and target = 1. Blue marks the start and orange the next step. Move $w$ far below zero and watch the effect of saturation.'],
+ 8:['One gradient step',[['Weight w',-2,2,.05,0],['Step size α',.01,1,.01,.1]],(w,a)=>{const y=Math.tanh(2*w),z=w-a*(y-1)*(1-y*y)*2;return 'New weight '+z.toFixed(3)+' · Prediction '+y.toFixed(3)+' → '+Math.tanh(2*z).toFixed(3)},'Keep $x=2$, $b=0$ and target = 1. Violet marks the start and orange the next step. Move $w$ far below zero and watch the effect of saturation.'],
  9:['Learning rate stability',[['Step size α',.01,.3,.01,.08],['Steps',1,20,1,5]],(a,n)=>'Weight after '+n+' steps = '+((1-10*a)**n).toFixed(4),'For $L=5w^2$ and an initial weight of 1, each step multiplies the weight by $1-10\\alpha$. Try α just above 0.2.'],
  10:['Local source influence',[['Distance in source widths',0,6,.1,3]],r=>'Source relative to peak = '+Math.exp(-r*r/2).toFixed(8),'This shows the Gaussian forcing term alone. Watch how little of the peak is visible several widths away.'],
  11:['Branch and trunk',[['Branch b₁',-3,3,.1,2],['Branch b₂',-3,3,.1,-1],['Rate q',.5,2,.05,1.5]],(a,b,q)=>'Output = '+(q*(.6*a+.2*b)).toFixed(3),'Toy trunk values are (0.6, 0.2). Unconstrained network outputs can even go negative.'],
- 12:['POD projection',[['Modes kept',1,4,1,2]],n=>'Energy retained = '+[0,64,89,98,100][n]+'%','Toy squared singular values are 64, 25, 9 and 2. Brown bars show retained modes. Add modes in order of decreasing energy.'],
+ 12:['POD projection',[['Modes kept',1,4,1,2]],n=>'Energy retained = '+[0,64,89,98,100][n]+'%','Toy squared singular values are 64, 25, 9 and 2. Blue bars show retained modes. Add modes in order of decreasing energy.'],
  13:['Combined uncertainty',[['Noise σₙ',0,.1,.005,.04],['Model error σₘ',0,.1,.005,.03]],(a,b)=>'Effective standard deviation = '+Math.hypot(a,b).toFixed(4),'Assume independent errors at one sensor. Doubling both scales doubles the combined standard deviation.'],
  14:['Online time estimate',[['Cases',1,1000,1,50]],n=>'Table '+(.177*n).toFixed(2)+' s · DeepONet '+(.0699*n).toFixed(2)+' s · Plume '+(.0152*n).toFixed(2)+' s','Illustrative serial totals using Table 14.3 median times. Excludes training and table construction.'],
  15:['Matching a plume width',[['True K',.01,.04,.001,.015],['Assumed K',.01,.04,.001,.02]],(a,b)=>'Fitted distance = '+(a/b).toFixed(2)+' × true distance','Match the variance at a single cross-section, with equal wind speeds and initial widths.'],
@@ -23,6 +23,8 @@ const labels={
 };
 const expandIcon=icon('M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6');
 const closeIcon=icon('M6 6l12 12M6 18 18 6');
+let redrawLab;
+addEventListener('themechange',()=>redrawLab?.());
 function lab(title,controls,note,plume=false){
  const chapter=current;
  $('#interactive').innerHTML=`<section class="lab" aria-label="${title}">
@@ -58,8 +60,8 @@ function lab(title,controls,note,plume=false){
   const profile=$('#profilemode')?.getAttribute('aria-pressed')==='true';
   const parameters=inputs.map((el,i)=>el.parentElement.hidden?'':controls[i][0]+' = '+el.value).filter(Boolean);
   if(chapter===1)parameters.push('Diffusivity K = 0.02','Wind speed U = 1');
-  const legends={4:'Dashed line · Péclet threshold of 2',8:'Blue · Initial prediction      Orange · After one gradient step',12:'Brown · Retained modes      Grey · Discarded modes',14:'Online estimates from Table 14.3 · Setup time excluded'};
-  const legend=plume?(profile?'Solid · Downwind distance 0.5      Dashed · Downwind distance 1.0':'Orange · Source      Black · Sensors      Dashed box · Search area      Colour scale · Square root'):legends[chapter];
+  const legends={4:'Dashed line · Péclet threshold of 2',8:'Violet · Initial prediction      Orange · After one gradient step',12:'Blue · Retained modes      Grey · Discarded modes',14:'Online estimates from Table 14.3 · Setup time excluded'};
+  const legend=plume?(profile?'Solid · Downwind distance 0.5      Dashed · Downwind distance 1.0':'Orange · Source      Dots S1 to S8 · Sensors      Dashed box · Search area      Colour scale · Square root'):legends[chapter];
   const image=plots.exportFigure(chapter,profile?'Crosswind concentration profiles':title,parameters.join('     ·     '),legend,
    w=>plume?(profile?plots.cross(w,values):plots.map(w,values).html):plots.chart(w,chapter,values));
   const file=new Blob([image],{type:'image/svg+xml;charset=utf-8'});
@@ -80,7 +82,7 @@ function lab(title,controls,note,plume=false){
   $('#reset').onclick=()=>{inputs.forEach(el=>el.value=el.defaultValue);draw()};
   let width=plot.clientWidth;
   observer=new ResizeObserver(()=>{if(width!==plot.clientWidth){width=plot.clientWidth;draw()}});
-  observer.observe(plot);draw();return draw;
+  observer.observe(plot);redrawLab=draw;draw();return draw;
  }
  return {inputs,bind,plot};
 }
@@ -90,7 +92,7 @@ function calculator(n){
  const result=$('#result');
  result.className='metric';result.setAttribute('role','status');
  bind((width,values)=>{
-  plot.innerHTML=plots.chart(width,n,values);
+  plot.innerHTML=figureTheme(plots.chart(width,n,values));
   const text=compute(...values);
   result.innerHTML=text.split(' · ').map(s=>'<span>'+inline(s.replace(/^Pe = ([\d.]+)/,'$\\mathrm{Pe}=$1$').replace(/^q̂ = ([\d.]+)/,'$\\hat q=$1$').replace(/^det\(I\) = ([\d.]+)/,'$\\det(\\mathcal I)=$1$'))+'</span>').join('');
  });
@@ -124,9 +126,9 @@ function plumeLab(){
  }
  switchMode(false);
  const draw=bind((w,values)=>{
-  if(cross){plot.innerHTML=plots.cross(w,values);return}
+  if(cross){plot.innerHTML=figureTheme(plots.cross(w,values));return}
   geometry=plots.map(w,values);
-  plot.innerHTML=geometry.html;
+  plot.innerHTML=figureTheme(geometry.html);
   const predicted=plots.readings(...values);
   const peak=Math.max(...predicted);
   $('#strongest').textContent='Peak S'+(predicted.indexOf(peak)+1)+' · '+peak.toFixed(3);

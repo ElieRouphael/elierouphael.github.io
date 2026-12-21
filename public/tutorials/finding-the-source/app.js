@@ -7,11 +7,15 @@ const body=document.body, small=matchMedia('(max-width:850px)');
 function read(key){try{return localStorage.getItem('fts.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('fts.'+key,value)}catch{}}
 function theme(dark){
- body.classList.toggle('dark',dark);
+ document.documentElement.classList.toggle('dark',dark);
+ dispatchEvent(new Event('themechange'));
  $('#theme').innerHTML=icon(dark?'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2':'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z');
 }
-theme(read('theme')==='dark');
-$('#theme').onclick=()=>{theme(!body.classList.contains('dark'));save('theme',body.classList.contains('dark')?'dark':'light')};
+// Follow the system, like the other tutorials, until the reader picks a mode.
+const systemDark=matchMedia('(prefers-color-scheme: dark)');
+theme(read('theme')?read('theme')==='dark':systemDark.matches);
+systemDark.onchange=()=>{if(!read('theme'))theme(systemDark.matches)};
+$('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);save('theme',dark?'dark':'light')};
 function menu(){ $('#menu').setAttribute('aria-expanded',getComputedStyle($('aside')).display!=='none') }
 $('#menu').onclick=()=>{body.classList.toggle(small.matches?'open':'collapsed');menu()};
 function closeNav(){body.classList.remove('open');menu()}
