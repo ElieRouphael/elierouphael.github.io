@@ -664,7 +664,7 @@ const inlineFigures=(()=>{
  function mount(n){
   watcher?.disconnect();
   if(onResize)window.removeEventListener('resize',onResize);
-  views=defs[n].map(create);
+  views=(defs[n]||[]).map(create);
   onResize=()=>views.forEach(v=>v.resize());
   window.addEventListener('resize',onResize);
   watcher=new ResizeObserver(onResize);

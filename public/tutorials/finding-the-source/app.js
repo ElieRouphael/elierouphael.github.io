@@ -1,9 +1,5 @@
 const $ = s => document.querySelector(s);
 const icon = path => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="'+path+'"/></svg>';
-$('#menu').innerHTML=icon('M3 5h18M3 12h18M3 19h18');
-$('#terms').insertAdjacentHTML('afterbegin',icon('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'));
-$('#book').insertAdjacentHTML('afterbegin',icon('M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4'));
-const body=document.body, small=matchMedia('(max-width:850px)');
 function read(key){try{return localStorage.getItem('fts.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('fts.'+key,value)}catch{}}
 function theme(dark){
@@ -16,13 +12,6 @@ const systemDark=matchMedia('(prefers-color-scheme: dark)');
 theme(read('theme')?read('theme')==='dark':systemDark.matches);
 systemDark.onchange=()=>{if(!read('theme'))theme(systemDark.matches)};
 $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);save('theme',dark?'dark':'light')};
-function menu(){ $('#menu').setAttribute('aria-expanded',getComputedStyle($('aside')).display!=='none') }
-$('#menu').onclick=()=>{body.classList.toggle(small.matches?'open':'collapsed');menu()};
-function closeNav(){body.classList.remove('open');menu()}
-small.onchange=()=>{body.classList.remove('collapsed');closeNav()};
-$('#shade').onclick=closeNav;
-$('nav').onclick=e=>{if(e.target.closest('a'))closeNav()};
-onkeydown=e=>{if(e.key==='Escape')closeNav()};
 const terms=[
  ['Advection · u','Transport by the moving air. U denotes the speed of the wind.'],
  ['Adjoint','A transposed solve that maps one sensor back to the sources it can detect.'],
@@ -47,7 +36,7 @@ const terms=[
 ];
 const search=$('#glossary input');
 search.oninput=()=>{$('dl').innerHTML=terms.filter(t=>t.join(' ').toLowerCase().includes(search.value.trim().toLowerCase())).map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')||'No matching terms.'};
-$('#terms').onclick=()=>{search.value='';search.oninput();$('#glossary').showModal();search.focus()};
+function openGlossary(){search.value='';search.oninput();$('#glossary').showModal();search.focus()}
 const done=new Set();
 try{for(const n of JSON.parse(read('done')||'[]'))if(lessons[n-1])done.add(n)}catch{}
 const pad=n=>String(n).padStart(2,'0');
@@ -82,37 +71,34 @@ const symbols=[
  '$d$ observed concentration|$F$ predicted concentration|$\\log$ natural logarithm',
  '$N_{\\mathrm{grid}}$ combinations|$n$ values per unknown|$d$ unknowns'
 ];
-const arrow=icon('M5 12h14m-6-6 6 6-6 6');
-const filter=$('#filter'),collapsedParts=new Set();
-$('nav').addEventListener('toggle',event=>{
- const name=event.target.dataset.part;
- if(!name||filter.value||!event.target.isConnected)return;
- if(event.target.open)collapsedParts.delete(name);else collapsedParts.add(name);
-},true);
-function outline(){
- const query=filter.value.trim().toLowerCase();
- $('nav').innerHTML=parts.map(([start,roman,name],i)=>{
-  const items=lessons.slice(start-1,(parts[i+1]?.[0]||19)-1).map(([title,,intro,heading,concept],j)=>{
-   const n=start+j;
-   if(query&&![title,name,intro,heading,concept,pad(n),chapters[n],...inlineFigures.defs[n].map(d=>d.title)].join(' ').toLowerCase().includes(query))return '';
-   return `<a href="#${n}" ${n===current?'aria-current="page"':''}><span>${pad(n)}</span>${title}${done.has(n)?'<b aria-label="Completed">✓</b>':''}</a>`;
-  }).join('');
-  return items?`<details data-part="${roman}" ${query||!collapsedParts.has(roman)?'open':''}><summary><span>${roman}</span>${name}</summary>${items}</details>`:'';
- }).join('') || '<p class="note">No chapters found. Try a topic like “wind”.</p>';
- if(!query)$('nav').insertAdjacentHTML('beforeend','<details><summary>Book resources</summary>'+['Prerequisites','Reproduction guide','Tests','Notation','Selected solutions','Bibliography'].map((s,i)=>'<a target="_blank" href="book.pdf#page='+[201,205,211,213,217,225][i]+'">'+s+' ↗</a>').join('')+'</details><footer>Based on the book by<br><strong>Elie Rouphael</strong></footer>');
+// Contents page, laid out like the overview of the other courses.
+const total=lessons.length;
+const resources=[['Prerequisites',201],['Reproduction guide',205],['Tests',211],['Notation',213],['Selected solutions',217],['Bibliography',225]];
+function overview(){
+ const next=lessons.findIndex((_,i)=>!done.has(i+1))+1;
+ const start=!done.size||!next?'<a class="btn" href="#1">Start with chapter 1</a>':'<a class="btn" href="#'+next+'">Continue with chapter '+next+'</a>';
+ $('article').innerHTML=`<header class="hero">
+ <span class="eyebrow">An eighteen-chapter course · transport, Bayesian inversion, neural networks, sensor placement</span>
+ <h1>Finding the Source</h1>
+ <p class="lead">Eight sensors detect a substance drifting downwind. Where was it released, and how much is being emitted? This course answers that question step by step, from the transport equation to field data.</p>
+ <p class="byline">Elie Rouphael · Calculus in several variables, linear algebra, basic probability and a little Python${done.size?' · '+done.size+' of '+total+' chapters completed':''}</p>
+ <div class="downloads">${start}<a class="btn ghost" href="book.pdf" target="_blank">Read the book (PDF)</a><button class="btn ghost" id="review" aria-haspopup="dialog">Math refresher</button><button class="btn ghost" id="terms" aria-haspopup="dialog">Glossary</button></div>
+ </header>
+ ${parts.map(([start,roman,name],i)=>`<section class="contents"><h2>Part ${roman} · ${name}</h2><ol class="chapter-list">${lessons.slice(start-1,(parts[i+1]?.[0]||total+1)-1).map(([title,,intro],j)=>{
+  const n=start+j;
+  return `<li><a href="#${n}"><span class="n">${pad(n)}</span><span class="body"><span class="t">${title}${done.has(n)?' <b>✓ Completed</b>':''}</span><span class="d">${inline(intro)}</span></span></a></li>`;
+ }).join('')}</ol></section>`).join('')}
+ <section class="contents copy"><h2>In the book</h2><p>The PDF holds the full text of the eighteen chapters, and these appendices: ${resources.map(([name,page])=>'<a target="_blank" href="book.pdf#page='+page+'">'+name.toLowerCase()+'</a>').join(', ').replace(/, ([^,]*)$/,' and $1')}.</p></section>`;
+ $('#review').onclick=openPrimer;
+ $('#terms').onclick=openGlossary;
 }
-filter.oninput=outline;
-function showCurrent(){
- const item=$('nav [aria-current]'),side=$('nav');
- if(!side.clientHeight)return;
- if(item&&(item.offsetTop<side.scrollTop||item.offsetTop+item.offsetHeight>side.scrollTop+side.clientHeight))side.scrollTop=Math.max(0,item.offsetTop-150);
+// Previous and next chapter, as in the other courses.
+function pager(n){
+ const card=(to,side,label)=>`<a class="${side}" rel="${side}" href="#${to||'overview'}"><span class="lbl">${label+(to?' · '+pad(to):'')}</span><span class="t">${to?lessons[to-1][0]:'The overview'}</span></a>`;
+ return '<nav class="pager" aria-label="Chapters">'+card(n-1,'prev',n>1?'Previous':'Course')+card(n<total?n+1:0,'next',n<total?'Next':'Course')+'</nav>';
 }
-$('#menu').addEventListener('click',showCurrent);
-window.addEventListener('resize',showCurrent);
 function progress(){
- $('progress').value=done.size;
- $('#count').textContent=done.size+' of 18';
- $('#complete').textContent=done.has(current)?'✓ Completed · Undo':'Mark complete';
+ $('#complete').textContent=done.has(current)?'✓ Completed · Undo':'Mark this chapter complete';
  $('#complete').setAttribute('aria-pressed',done.has(current));
 }
 const steps=[
@@ -125,16 +111,25 @@ const steps=[
 function render(){
  observer?.disconnect();
  const n=Number(location.hash.slice(1));
- current=Number.isInteger(n)&&lessons[n-1]?n:1;
+ current=Number.isInteger(n)&&lessons[n-1]?n:0;
+ $('#back').textContent=current?'← Finding the Source':'← All tutorials';
+ $('#back').href=current?'#overview':'/tutorials';
+ if(!current){
+  document.title='Finding the Source';
+  overview();
+  inlineFigures.mount(0);
+  window.scrollTo(0,0);
+  return;
+ }
  const [title,page,intro,heading,concept,formula,example,question,options,key,why]=lessons[current-1];
  const part=parts.filter(p=>p[0]<=current).pop();
  const unit=readingMarkup(current);
  document.title=title+' | Finding the Source';
  $('article').innerHTML=`
- <div class="row"><div class="kicker">Part ${part[1]} <i></i> Chapter ${pad(current)}</div>
- <a class="ref" target="_blank" href="book.pdf#page=${page}">Book p. ${page-12} ${icon('M6 18 18 6M7 6h11v11')}</a></div>
+ <header class="hero"><span class="eyebrow">Finding the Source · Part ${part[1]}, ${part[2]} · Chapter ${current} of ${total}</span>
  <h1>${title}</h1><p class="lead">${intro}</p>
- <div class="jumps" role="group" aria-label="Jump to section">${steps.map(([id,text,path])=>'<button data-section="'+id+'">'+icon(path)+text+'</button>').join('')}</div>
+ <p class="byline">Elie Rouphael · <a target="_blank" href="book.pdf#page=${page}">Page ${page-12} of the book (PDF)</a></p>
+ <div class="jumps" role="group" aria-label="Jump to section">${steps.map(([id,text,path])=>'<button data-section="'+id+'">'+icon(path)+text+'</button>').join('')}</div></header>
  ${unit.reader}
  ${unit.guide}
  ${unit.reading}
@@ -149,8 +144,8 @@ function render(){
  ${unit.problems}
  <section class="quiz" id="check" tabindex="-1"><small>Knowledge check</small><h3>${inline(question)}</h3>
  ${options.map((o,i)=>'<button><span>'+String.fromCharCode(i+65)+'</span><div>'+inline(o)+'</div></button>').join('')}<div role="status"></div></section>
- <div class="actions">${current>1?'<a class="textlink" href="#'+(current-1)+'">← Previous</a>':''}<button id="complete"></button>
- <a class="primary" href="#${current===18?1:current+1}">${current===18?'Back to start':'Next chapter'} ${arrow}</a></div>`;
+ <div class="actions"><button class="btn" id="complete"></button></div>
+ ${pager(current)}`;
  $('.latex code').textContent=formula;
  $('#copy').onclick=async e=>{
   const button=e.currentTarget;
@@ -166,14 +161,8 @@ function render(){
  $('#complete').onclick=()=>{
   if(done.has(current))done.delete(current);else done.add(current);
   save('done',JSON.stringify([...done]));progress();
-  const link=$('nav [aria-current]');
-  if(link){
-   if(done.has(current))link.insertAdjacentHTML('beforeend','<b aria-label="Completed">✓</b>');
-   else link.querySelector('b')?.remove();
-  }
  };
- collapsedParts.delete(part[1]);
- filter.value='';outline();showCurrent();progress();closeNav();
+ progress();
  window.scrollTo(0,0);
  if(current<=3)plumeLab();else calculator(current);
  inlineFigures.mount(current);

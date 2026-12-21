@@ -71,6 +71,7 @@ function readingMarkup(n){
  const reader=`<div class="readbar">
  <label><span>Chapter ${pad(n)}</span><select id="where" aria-label="Jump to a chapter section"><option value="top">Chapter overview</option>${index.map(([id,text])=>'<option value="'+id+'">'+text+'</option>').join('')}</select></label>
  <button id="review" aria-haspopup="dialog">${icon('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14')}Math refresher</button>
+ <button id="terms" aria-haspopup="dialog" aria-label="Glossary" title="Glossary">${icon('M4 4h16v16H4zM8 9h8M8 13h8M8 17h4')}<span>Glossary</span></button>
  <button data-section="top" aria-label="Back to chapter start" title="Back to chapter start">${icon('M12 20V4m-7 7 7-7 7 7')}</button>
  <i></i></div>`;
  const guide=`<div class="guide"><small>In this chapter</small><div class="section-list">${sections.map((s,i)=>'<button data-section="step-'+i+'"><span>'+pad(i+1)+'</span>'+s.title+'</button>').join('')}</div>
@@ -84,6 +85,13 @@ function readingMarkup(n){
 let trackReading=()=>{};
 window.addEventListener('scroll',()=>trackReading(),{passive:true});
 window.addEventListener('resize',()=>trackReading());
+function openPrimer(){
+ const dialog=$('#primer');
+ if(!dialog.querySelector('details')){
+  $('#primer>div').innerHTML=parseUnit(foundations).sections.map((s,i)=>'<details class="python" '+(i===0?'open':'')+'><summary>'+s.title+'</summary>'+lessonBlocks(s)+'</details>').join('');
+ }
+ dialog.showModal();
+}
 function setupReader(){
  const where=$('#where'),bar=$('.readbar'),meter=$('.readbar i');
  const targets=Array.from(where.options).slice(1).map(o=>document.getElementById(o.value));
@@ -96,13 +104,8 @@ function setupReader(){
  }
  where.onchange=()=>go(where.value);
  document.querySelectorAll('article [data-section]').forEach(button=>button.onclick=()=>go(button.dataset.section));
- $('#review').onclick=()=>{
-  const dialog=$('#primer');
-  if(!dialog.querySelector('details')){
-   $('#primer>div').innerHTML=parseUnit(foundations).sections.map((s,i)=>'<details class="python" '+(i===0?'open':'')+'><summary>'+s.title+'</summary>'+lessonBlocks(s)+'</details>').join('');
-  }
-  dialog.showModal();
- };
+ $('#review').onclick=openPrimer;
+ $('#terms').onclick=openGlossary;
  let pending=false;
  trackReading=()=>{
   if(pending)return;
