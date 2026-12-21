@@ -185,4 +185,19 @@ export const tutorials: Tutorial[] = [
     },
     draft: false,
   },
+  {
+    title: 'Finding the Source',
+    description:
+      "An eighteen-chapter interactive course built from the author's book on source-term estimation: eight sensors detect a substance drifting downwind, and you work out where it was released and how much is being emitted. It starts with the transport equation, the Gaussian plume and a finite-difference solver, then turns to the inverse problem: least squares, Bayesian inference, adjoint solves and a posterior computed on a grid. Neural networks are introduced from a single neuron, followed by physics-informed networks, DeepONet, reduced bases and Gaussian processes, and a chapter that compares the main methods on the same test releases. The last chapters cover wrong physics, where to put the sensors, and the Project Prairie Grass field data. Every chapter has interactive figures, a worked example, practice problems with solutions and a quiz, and the full book is included as a PDF.",
+    topics: ['Inverse Problems', 'Bayesian Inference', 'Atmospheric Dispersion', 'PINNs', 'DeepONet', 'Experiment Design'],
+    prerequisites: 'Calculus in several variables, linear algebra, basic probability and a little Python; no PDEs, inverse problems or machine learning assumed',
+    level: 'Intermediate',
+    added: '2026-12-22T12:00',
+    href: '/tutorials/finding-the-source/index.html',
+    cover: {
+      src: '/tutorials/finding-the-source/cover.png',
+      alt: 'A plume drifting downwind past eight sensors, with an orange cloud of plausible release points stretched along the wind around the true source',
+    },
+    draft: false,
+  },
 ];
