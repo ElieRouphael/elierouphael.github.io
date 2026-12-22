@@ -197,5 +197,10 @@ renderMath();
 window.addEventListener("load", () => renderMath());
 if (global.hljs) $$("pre code").forEach(b => { if (!b.classList.contains("nohl")) hljs.highlightElement(b); });
 
+/* The bar that follows the reader: bar.js, next to this file. */
+const barScript = document.createElement("script");
+barScript.src = new URL("bar.js", document.currentScript.src);
+document.head.append(barScript);
+
 global.Kit = { $, $$, css, isDark, reduceMotion, fmt, pct, int, clamp, renderMath, tex, caption, fit, seg, ticks, tickLabel, frame, plotLine, histogram, narrowOf, alpha, onRedraw, redrawAll };
 })(window);

@@ -2,6 +2,11 @@
 (() => {
   "use strict";
 
+  // The bar that follows the reader, shared with the interactive pages (public/tutorials/kit/bar.js).
+  const bar = document.createElement("script");
+  bar.src = new URL("../kit/bar.js", document.currentScript.src);
+  document.head.append(bar);
+
   if (window.katex) {
     document.querySelectorAll(".math").forEach(node => {
       try {

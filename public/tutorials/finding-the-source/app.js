@@ -37,8 +37,6 @@ const terms=[
 const search=$('#glossary input');
 search.oninput=()=>{$('dl').innerHTML=terms.filter(t=>t.join(' ').toLowerCase().includes(search.value.trim().toLowerCase())).map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')||'No matching terms.'};
 function openGlossary(){search.value='';search.oninput();$('#glossary').showModal();search.focus()}
-const done=new Set();
-try{for(const n of JSON.parse(read('done')||'[]'))if(lessons[n-1])done.add(n)}catch{}
 const pad=n=>String(n).padStart(2,'0');
 let current,observer;
 const code={
@@ -75,31 +73,25 @@ const symbols=[
 const total=lessons.length;
 const resources=[['Prerequisites',201],['Reproduction guide',205],['Tests',211],['Notation',213],['Selected solutions',217],['Bibliography',225]];
 function overview(){
- const next=lessons.findIndex((_,i)=>!done.has(i+1))+1;
- const start=!done.size||!next?'<a class="btn" href="#1">Start with chapter 1</a>':'<a class="btn" href="#'+next+'">Continue with chapter '+next+'</a>';
  $('article').innerHTML=`<header class="hero">
  <span class="eyebrow">An eighteen-chapter course · transport, Bayesian inversion, neural networks, sensor placement</span>
  <h1>Finding the Source</h1>
  <p class="lead">Eight sensors detect a substance drifting downwind. Where was it released, and how much is being emitted? This course answers that question step by step, from the transport equation to field data.</p>
- <p class="byline">Elie Rouphael · Calculus in several variables, linear algebra, basic probability and a little Python${done.size?' · '+done.size+' of '+total+' chapters completed':''}</p>
- <div class="downloads">${start}<a class="btn ghost" href="book.pdf" target="_blank">Read the book (PDF)</a><button class="btn ghost" id="review" aria-haspopup="dialog">Math refresher</button><button class="btn ghost" id="terms" aria-haspopup="dialog">Glossary</button></div>
+ <p class="byline">Elie Rouphael · Calculus in several variables, linear algebra, basic probability and a little Python</p>
+ <div class="downloads"><a class="btn" href="#1">Start with chapter 1</a><a class="btn ghost" href="book.pdf" target="_blank">Read the book (PDF)</a><button class="btn ghost" id="review" aria-haspopup="dialog">Math refresher</button><button class="btn ghost" id="terms" aria-haspopup="dialog">Glossary</button></div>
  </header>
  ${parts.map(([start,roman,name],i)=>`<section class="contents"><h2>Part ${roman} · ${name}</h2><ol class="chapter-list">${lessons.slice(start-1,(parts[i+1]?.[0]||total+1)-1).map(([title,,intro],j)=>{
   const n=start+j;
-  return `<li><a href="#${n}"><span class="n">${pad(n)}</span><span class="body"><span class="t">${title}${done.has(n)?' <b>✓ Completed</b>':''}</span><span class="d">${inline(intro)}</span></span></a></li>`;
+  return `<li><a href="#${n}"><span class="n">${pad(n)}</span><span class="body"><span class="t">${title}</span><span class="d">${inline(intro)}</span></span></a></li>`;
  }).join('')}</ol></section>`).join('')}
  <section class="contents copy"><h2>In the book</h2><p>The PDF holds the full text of the eighteen chapters, and these appendices: ${resources.map(([name,page])=>'<a target="_blank" href="book.pdf#page='+page+'">'+name.toLowerCase()+'</a>').join(', ').replace(/, ([^,]*)$/,' and $1')}.</p></section>`;
- $('#review').onclick=openPrimer;
+ $('#review').onclick=TutorialBar.openRefresher;
  $('#terms').onclick=openGlossary;
 }
 // Previous and next chapter, as in the other courses.
 function pager(n){
  const card=(to,side,label)=>`<a class="${side}" rel="${side}" href="#${to||'overview'}"><span class="lbl">${label+(to?' · '+pad(to):'')}</span><span class="t">${to?lessons[to-1][0]:'The overview'}</span></a>`;
  return '<nav class="pager" aria-label="Chapters">'+card(n-1,'prev',n>1?'Previous':'Course')+card(n<total?n+1:0,'next',n<total?'Next':'Course')+'</nav>';
-}
-function progress(){
- $('#complete').textContent=done.has(current)?'✓ Completed · Undo':'Mark this chapter complete';
- $('#complete').setAttribute('aria-pressed',done.has(current));
 }
 const steps=[
  ['step-0','Lesson','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
@@ -117,6 +109,7 @@ function render(){
  if(!current){
   document.title='Finding the Source';
   overview();
+  TutorialBar.unmount();
   inlineFigures.mount(0);
   window.scrollTo(0,0);
   return;
@@ -130,7 +123,6 @@ function render(){
  <h1>${title}</h1><p class="lead">${intro}</p>
  <p class="byline">Elie Rouphael · <a target="_blank" href="book.pdf#page=${page}">Page ${page-12} of the book (PDF)</a></p>
  <div class="jumps" role="group" aria-label="Jump to section">${steps.map(([id,text,path])=>'<button data-section="'+id+'">'+icon(path)+text+'</button>').join('')}</div></header>
- ${unit.reader}
  ${unit.guide}
  ${unit.reading}
  <section class="copy" id="concept" tabindex="-1"><small>Key equation</small><h2>${heading}</h2><p>${inline(concept)}</p>
@@ -144,7 +136,6 @@ function render(){
  ${unit.problems}
  <section class="quiz" id="check" tabindex="-1"><small>Knowledge check</small><h3>${inline(question)}</h3>
  ${options.map((o,i)=>'<button><span>'+String.fromCharCode(i+65)+'</span><div>'+inline(o)+'</div></button>').join('')}<div role="status"></div></section>
- <div class="actions"><button class="btn" id="complete"></button></div>
  ${pager(current)}`;
  $('.latex code').textContent=formula;
  $('#copy').onclick=async e=>{
@@ -158,14 +149,11 @@ function render(){
   b.classList.add('selected',key===i?'right':'wrong');
   $('.quiz [role=status]').innerHTML=(key===i?'<strong>Correct.</strong> ':'<strong>Try again.</strong> ')+inline(why);
  });
- $('#complete').onclick=()=>{
-  if(done.has(current))done.delete(current);else done.add(current);
-  save('done',JSON.stringify([...done]));progress();
- };
- progress();
  window.scrollTo(0,0);
  if(current<=3)plumeLab();else calculator(current);
  inlineFigures.mount(current);
- setupReader();
+ document.querySelectorAll('article [data-section]').forEach(button=>button.onclick=()=>TutorialBar.go(button.dataset.section));
+ if($('#refresher'))$('#refresher').onclick=TutorialBar.openRefresher;
+ TutorialBar.mount({sections:unit.index,actions:[['Glossary',openGlossary]]});
 }
 window.addEventListener('hashchange',()=>{render();$('main').focus({preventScroll:true})});
