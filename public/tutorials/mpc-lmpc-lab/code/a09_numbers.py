@@ -38,8 +38,9 @@ print("Fourier-Motzkin: the target rows give u-coefficients", bu.tolist(), "plus
       f"{(bu > 0).sum() + 1} upper and {(bu < 0).sum() + 1} lower bounds -> {((bu > 0).sum() + 1) * ((bu < 0).sum() + 1)} pairwise rows")
 Pre = predecessor_scalar_input(S, A, B, umin, umax)
 print(f"Pre_U(S): {len(Pre.h)} rows survive redundancy removal; vertices", X.intersect(Pre).vertices_2d().tolist(), "area", round(area(Pre), 4))
-print("Pre and Post are mirror images here (symmetric S and U, linear map):",
-      np.allclose(np.sort(Pre.vertices_2d(), axis=0), np.sort(-Post.vertices_2d(), axis=0)))
+mirrored = Post.vertices_2d() * [1.0, -1.0]      # Post reflected in the position axis: v -> -v
+print("Pre is Post mirrored in the position axis, v -> -v (S symmetric in v, the cart run backwards):",
+      len(mirrored) == len(Pre.vertices_2d()) and all(np.abs(Pre.vertices_2d() - m).sum(axis=1).min() < 1e-9 for m in mirrored))
 
 section("Part 3: the witness input at x = (-0.65, 0.45)")
 x = np.array([-0.65, 0.45]); Ax = A @ x

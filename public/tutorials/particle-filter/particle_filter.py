@@ -91,7 +91,7 @@ def predict(px, py, compass, distance):
 def weigh(px, py, reading):
     """2. Bell-curve score: how well does each guess explain the reading?"""
     surprise = ((reading - height_at(px, py)) / ASSUMED_NOISE) ** 2
-    weights = np.exp(-0.5 * (surprise - surprise.min()))   # best guess gets weight 1
+    weights = np.exp(-0.5 * (surprise - surprise.min()))   # the best score becomes 1
     return weights / weights.sum()                          # weights now add up to 1
 
 

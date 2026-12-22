@@ -74,7 +74,7 @@ function drawTs() {
   legend(fr.ctx, ["blue: position, zero-order hold (exact) · dashed: Euler", "orange: velocity (both models agree)"], fr.pad.l + 4, fr.pad.t + 12, narrow);
   const gap = Math.max(...xz.map((x, k) => Math.abs(x[0] - xe[k][0]))), vmax = Math.max(...xz.map(x => x[1]));
   $("#tsV").textContent = Ts;
-  caption($("#tsCap"), `[[T_s = ${Ts}]]: ${steps} steps of acceleration [[+1]] then [[-1]]. The largest gap between the two positions is ${fmt(gap, 3)}, which is [[T_s / 2]] times the largest velocity ${fmt(vmax, 2)}: Euler's lag is proportional to the sample time, and vanishes as [[T_s \\to 0]]. Both models reach the same final velocity, and the same final position whenever the net velocity change is zero, as it is here; what differs is every state in between, which is what a constraint is checked on.`);
+  caption($("#tsCap"), `[[T_s = ${Ts}]]: ${steps} steps of acceleration [[+1]] then [[-1]]. The largest gap between the two positions is ${fmt(gap, 3)}, which is [[T_s / 2]] times the largest velocity ${fmt(vmax, 2)}: Euler's lag is proportional to the sample time, and vanishes as [[T_s \\to 0]]. Both models reach the same final velocity, and the same final position whenever the net velocity change is zero, as it is at the three smaller sample times (at [[T_s = 1]] the five steps are two pushes and three brakes, and the final positions differ by a half); what differs is every state in between, which is what a constraint is checked on.`);
 }
 $("#tsSel").addEventListener("input", drawTs);
 

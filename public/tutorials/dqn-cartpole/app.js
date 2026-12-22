@@ -39,7 +39,7 @@ const LABEL = {
   slow_exploration: "slow exploration",
   fast_exploration: "fast exploration",
   double_dqn: "Double DQN",
-  step_target_update: "target sync per step",
+  step_target_update: "sync every 500 steps",
   improved_dqn: "improved recipe",
 };
 const COLOR = {

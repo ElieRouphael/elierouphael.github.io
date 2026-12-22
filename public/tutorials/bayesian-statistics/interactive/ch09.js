@@ -400,7 +400,7 @@ function drawGolf() {
     : `R-hat reaches <b>${fmt(worst, 3)}</b>: the chains disagree, and these draws can't be trusted yet.`;
   caption($("#gCap"),
     `Acceptance rates: ${g.acc.map(a => fmt(a, 2)).join(", ")}. ${verdict} ` +
-    (g.withFar && g.burn < 1000 && worst >= 1.05 ? "The fifth chain (grey) spends its first few hundred steps walking in from (20, 5), and those steps are still counted. " : "") +
+    (g.withFar && g.burn < 1000 && worst >= 1.05 ? "The fifth chain (grey) spends its first thousand steps or more walking in from (20, 5), and those steps are still counted. " : "") +
     `The slope's ${int(g.total)} kept draws are worth about <b>${int(g.pb.ess)}</b> independent ones${centred ? " (centred)" : ""}. ` +
     `Bands: 95% credible band of the success probability; dots: the observed rates. ` +
     `The 50% distance [[-\\frac{a}{b}]]: median <b>${fmt(quantileSorted(g.hs, 0.5), 1)} feet</b>, 95% interval (${fmt(quantileSorted(g.hs, 0.025), 1)}, ${fmt(quantileSorted(g.hs, 0.975), 1)}).`);

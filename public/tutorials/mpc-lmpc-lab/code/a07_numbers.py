@@ -60,7 +60,7 @@ x = np.array([-3.6, 2.4]); Vs, qs, us, xs = [], [], [], [x.copy()]
 for k in range(8):
     u = float(-(K @ x).item()); Vs.append(float(x @ P @ x)); qs.append(float(x @ Q @ x + R.item() * u * u)); us.append(u)
     x = A @ x + B @ np.array([u]); xs.append(x.copy())
-print("first move u0 = -K x0 =", round(us[0], 4), "(beyond the bound |u| <= 1 that the constrained chapters impose)")
+print("first move u0 = -K x0 =", round(us[0], 4), "(within the bound |u| <= 1 that the constrained chapters impose)")
 print("V(x_k):", np.round(Vs, 4))
 print("q(x_k, u_k):", np.round(qs, 4))
 print("V(x_{k+1}) - V(x_k) + q(x_k, u_k):", np.array([Vs[k + 1] - Vs[k] + qs[k] for k in range(len(Vs) - 1)]))

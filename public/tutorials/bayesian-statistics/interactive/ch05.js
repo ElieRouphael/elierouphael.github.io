@@ -82,7 +82,7 @@ function drawAb() {
   $("#pmV").textContent = pct(ab.m, 0);
   $("#pkV").textContent = int(ab.k);
   const verdict = pBetter > 0.95 ? "B is very probably better" : pBetter > 0.8 ? "B is probably better, but not certainly" : pBetter > 0.2 ? "the data can't tell the two apart" : "A is probably better";
-  $("#abStatus").innerHTML = `<b>${verdict}</b>: P(B better) = ${fmt(pBetter, 3)}. The most likely lift is around ${signed(lq(0.5))}, and anything from ${signed(lq(0.025))} to ${signed(lq(0.975))} is compatible with the data (95%).` +
+  $("#abStatus").innerHTML = `<b>${verdict}</b>: P(B better) = ${fmt(pBetter, 3)}. The median lift is about ${signed(lq(0.5))}, and anything from ${signed(lq(0.025))} to ${signed(lq(0.975))} is compatible with the data (95%).` +
     (ab.k > ab.nA + ab.nB ? " The prior is worth more visitors than the test itself, so it pulls both rates towards its typical value." : "");
   drawMc(); drawBb();
 }
