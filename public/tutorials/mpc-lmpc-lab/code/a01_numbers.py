@@ -77,7 +77,7 @@ for Ts in (1.0, 0.5, 0.25, 0.1):
 
 # --------------------------------------------------------------------------------------------------------------
 section("Part 4: eigenvalues of A (the open loop) and the canonical constraint sets")
-print("eigenvalues of A:", np.linalg.eigvals(A), "(a double integrator is marginally stable: not Schur)")
+print("eigenvalues of A:", np.linalg.eigvals(A), "(a double integrator is not Schur, and unstable: the eigenvalue 1 has a Jordan block of size 2)")
 print("state box |p| <= 4, |v| <= 3 as H x <= h:")
 H = np.vstack([np.eye(2), -np.eye(2)]); h = np.array([4, 3, 4, 3.0])
 print("H =", H.tolist(), "h =", h.tolist())

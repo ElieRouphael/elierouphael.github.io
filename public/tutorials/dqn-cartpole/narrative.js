@@ -17,7 +17,7 @@ window.DQN_TEXT = (D, forward) => {
   // 2.7 Evidence that the terminal flag matters when the time limit is hit often
   const S = D.truncation_study;
   if (S) {
-    T.trunc_evidence = `Does it matter in practice? When training rarely reaches the time limit, hardly at all, because the flag is almost never set. To test a case where it does, I shortened the limit to ${S.time_limit} steps, so a decent agent hits it constantly, and trained ${S.episodes} episodes with 10 seeds each way. Storing <code>terminated</code> alone gave a final greedy return of ${withCI(S.correct.final_mean, S.correct.final_ci)}, against ${withCI(S.wrong.final_mean, S.wrong.final_ci)} when truncation was stored as terminal. With 10 seeds the intervals only just separate, but the direction matches the theory.`;
+    T.trunc_evidence = `Does it matter in practice? When training rarely reaches the time limit, hardly at all, because the flag is almost never set. To test a case where it does, I shortened the limit to ${S.time_limit} steps, so a decent agent hits it constantly, and trained ${S.episodes} episodes with 10 seeds each way. Storing <code>terminated</code> alone gave a final greedy return of ${withCI(S.correct.final_mean, S.correct.final_ci)}, against ${withCI(S.wrong.final_mean, S.wrong.final_ci)} when truncation was stored as terminal. With 10 seeds the two intervals overlap slightly, so the gap is suggestive rather than conclusive; its direction matches the theory.`;
   }
 
   // 4.2 Seeds

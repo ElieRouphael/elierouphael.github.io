@@ -45,8 +45,9 @@ def write_zip(repo: Path) -> Path:
                 print(f"  (skipped, not found: {rel})")
         for src in sorted((OUT / "code").glob("*.py")):   # one script per chapter, plus the instance export
             z.write(src, f"{ARCHIVE_FOLDER}/code/{src.name}")
-        # Some chapter scripts also write the page's data file to ../interactive/; give them the folder.
-        z.writestr(f"{ARCHIVE_FOLDER}/interactive/", "")
+        # ch06, ch07 and ch10 read the shared instance from ../interactive/, and other chapter scripts write
+        # the page's data file there: ship the instance, which also gives them the folder.
+        z.write(OUT / "interactive" / "instance-small.js", f"{ARCHIVE_FOLDER}/interactive/instance-small.js")
     return path
 
 

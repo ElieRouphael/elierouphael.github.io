@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-for cand in (HERE.parent, Path(os.environ.get("SATPLAN_REPO", r"C:/Users/rouphaee/Documents/PostDoc_v2/satellite-pass-planning"))):
+for cand in (HERE.parent, Path(os.environ.get("SATPLAN_REPO", "."))):
     if (cand / "satplan").is_dir():
         sys.path.insert(0, str(cand))
         break
