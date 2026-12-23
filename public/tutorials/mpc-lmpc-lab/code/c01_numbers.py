@@ -209,7 +209,7 @@ for wmax in (0.05, 0.1, 0.15):
 
 # --------------------------------------------------------------------------------------------------------------
 section("Exercise: the error stays in E for the worst-case corner disturbance")
-x = np.array(x0); z = x.copy(); worst = 0.0
+x = np.array(x0); z = x.copy(); worst = -np.inf
 for t in range(40):
     sol = mpc_t.solve(z); v = float(sol.U[0].item()); u = v - float((K @ (x - z)).item())
     w = WMAX * np.sign(E.H[0] @ (x - z) if t else np.ones(2)) * np.ones(2)

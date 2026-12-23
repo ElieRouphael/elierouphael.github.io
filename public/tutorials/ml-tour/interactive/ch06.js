@@ -107,11 +107,11 @@ function drawHero() {
   let text = `<b>Epoch ${s.ep}</b>, learning rate ${lrLabel(hero.lr)}, ${hero.nh} hidden units${hero.relu ? "" : " with no nonlinearity"}: training loss <b>${fmt(s.loss, 4)}</b>, test accuracy <b>${fmt(s.te, 3)}</b>. `;
   if (isNb && s.ep === EPOCHS) text += "This is the notebook's run exactly, from its own initial weights: loss 0.0674, 96 of 100 test points right. ";
   if (!hero.relu) text += "Without the ReLU the two layers collapse into one straight cut, whatever the width or the number of epochs: the boundary is a line, and it cannot follow the moons. ";
-  else if (hero.lr >= 20) text += `A learning rate this large throws the weights so far that ${dead === hero.nh ? "every hidden unit" : `${dead} of the ${hero.nh} hidden units`} ended up negative on all 300 points: a dead ReLU passes nothing and gets no gradient, so it never recovers. ${dead === hero.nh ? "The output is a constant, and the loss sits at its starting value." : ""}`;
-  else if (hero.lr >= 5) text += "The loss rises on about half of the steps: the step overshoots the valley, as in chapter 02, and the bounces kill hidden units along the way. ";
+  else if (hero.lr >= 20) text += `A learning rate this large throws the weights so far that ${dead === hero.nh ? "every hidden unit" : `${dead} of the ${hero.nh} hidden units`} ended up negative on all 300 points: a dead ReLU passes nothing and gets no gradient, so it never recovers. ${dead === hero.nh ? "The output is a constant, and the loss stays well above its starting value." : ""}`;
+  else if (hero.lr >= 5) text += "The loss rises on about half of the steps: the step overshoots the valley, as in chapter 02, and the bounces can kill hidden units along the way. ";
   else if (hero.lr <= 0.1) text += "Safe but slow: after 3000 epochs the boundary is still barely curved. ";
   else if (hero.nh <= 2) text += "Two hinges cannot bend a boundary around two crescents: the accuracy plateaus well below the 8-unit run, and the probability map shows one or two straight folds. ";
-  else if (isNb) text += s.ep < 1400 && s.ep >= 400 ? "The plateau: between epochs 400 and 1400 the test accuracy sits at 0.84 while the loss creeps down, until the hidden units find the second bend. " : s.ep < 400 ? "Early on the boundary is close to a line, and a line gets about 80% of these points. " : "";
+  else if (isNb) text += s.ep < 1400 && s.ep >= 400 ? "The plateau: from epoch 500 to past epoch 1000 the test accuracy sits at 0.84 while the loss creeps down, until the hidden units find the second bend. " : s.ep < 400 ? "Early on the boundary is close to a line, and a line gets about 80% of these points. " : "";
   if (hero.lines && hero.relu) text += "Dashed: each hidden unit's hinge line, where its pre-activation is zero; the boundary is bent only where it crosses one.";
   caption($("#heroStatus"), text);
 }

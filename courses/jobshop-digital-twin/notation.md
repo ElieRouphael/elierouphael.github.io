@@ -39,8 +39,8 @@ All times are **integer minutes**, measured from the start of the simulated day,
 | $C_{\max} = \max_j C_j$ | makespan |
 | $\bar T = \frac1n \sum_j T_j$ | **mean tardiness**, the headline measure of the course ("average lateness per order" in plain words) |
 
-The CP-SAT model minimises $10 \sum_j T_j + \sum_j C_j$ over the jobs it plans: tardiness first, and among equally
-late plans, earlier completions.
+The CP-SAT model minimises $10 \sum_j T_j + \sum_j C_j$ over the jobs it plans: a minute of tardiness weighs ten
+minutes of completion. It is a trade, not a strict priority.
 
 ## The planner's model and the snapshot {#model}
 
@@ -156,7 +156,7 @@ colour change takes **10 minutes**. Four orders wait, in this order of arrival:
 | D | red | 25 | 60 |
 
 Total tardiness: FIFO (ABCD) 55, SPT (BCAD) 75, EDD (BADC) 85, SST (ACBD) 50, best of all 24 orders (ABDC) 40
-minutes. `JS.PAINT` in `interactive/jobshop-lib.js` holds it; `scripts/jobshop_toy_example.py` computes it.
+minutes. `JS.PAINT` in `interactive/jobshop-lib.js` holds it; `code/a01_numbers.py` and `code/a02_numbers.py` compute it.
 
 ## The course's workshop {#workshop}
 

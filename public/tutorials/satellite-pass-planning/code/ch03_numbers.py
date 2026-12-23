@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-for cand in (HERE.parent, Path(os.environ.get("SATPLAN_REPO", r"C:/Users/rouphaee/Documents/PostDoc_v2/satellite-pass-planning"))):
+for cand in (HERE.parent, Path(os.environ.get("SATPLAN_REPO", "."))):
     if (cand / "satplan").is_dir():
         sys.path.insert(0, str(cand))
         break
@@ -103,6 +103,21 @@ def main() -> None:
             m = visibility_mask(sat, g, 55.0, 10.0)
             cnt = [len(boolean_runs(m[:, j])) for j in range(lons.size)]
             print(f"  lat {la:4.0f}: mean {np.mean(cnt):5.2f}, min {min(cnt)}, max {max(cnt)}")
+
+    # the same count in the long run: 180 longitudes and 10 days, which the one-day, 12-longitude sample above
+    # (the page's chart) only approximates, and a closed form at the equator: two crossings per revolution, each
+    # seen from a band of longitude 2 lambda / cos(heading) wide.
+    times_long = np.arange(0, 10 * DAY + 1, 30.0)
+    sat_long = CircularOrbit(550e3, 97.6, 0.0, 0.0).position_eci(times_long)
+    lons_long = np.arange(-180, 180, 2.0)
+    for la_long in (0.0, 40.0):
+        cnt_long = []
+        for j0 in range(0, lons_long.size, 30):
+            g_long = ground_points_eci(np.full(30, la_long), lons_long[j0:j0 + 30], times_long)
+            m_long = visibility_mask(sat_long, g_long, 55.0, 10.0)
+            cnt_long += [len(boolean_runs(m_long[:, j])) for j in range(m_long.shape[1])]
+        print(f"long run (180 longitudes, 10 days), one satellite at 97.6 deg, lat {la_long:2.0f}: mean {np.mean(cnt_long) / 10:.2f} passes per day")
+    print(f"closed form at the equator: 2 (86400 / T) (2 lambda / cos(heading)) / 360 = {2 * (DAY / T) * (2 * lam / np.cos(np.arctan2(ve, vn))) / 360:.2f} passes per day")
 
     # the small instance: passes over each maritime area, from its opportunities. Windows of the same satellite
     # that start less than 20 min after the previous one ends belong to the same pass (the page's widget does the same).

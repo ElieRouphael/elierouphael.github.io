@@ -102,6 +102,7 @@ def index_page(course: Course, intro: dict) -> str:
   with its tests, the lab notebooks, and in <code>code/</code> one script per chapter that prints every
   number quoted on that chapter's page. Then, from the unzipped folder:</p>
   <pre><code class="language-bash">pip install -r requirements.txt
+pip install -e .                      # the course package, so the scripts can import it
 python -m pytest                      # the package's tests
 python code/a07_numbers.py            # every number on chapter A7's page
 jupyter lab                           # the lab notebooks, in notebooks/</code></pre>
@@ -235,6 +236,8 @@ def write_zip(course: Course, repo: Path) -> None:
                     if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pdf"]
     members += [(p, f"notebooks/{p.name}") for p in sorted((OUT / "notebooks").glob("*.ipynb"))]
     members += [(p, f"code/{p.name}") for p in sorted((OUT / "code").glob("*.py"))]
+    # b04_numbers.py reads the recorded laps that the page ships; without them it cannot run from the archive
+    members += [(OUT / "interactive" / "b04-data.js", "interactive/b04-data.js")]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for src, arc in members:
             if src.exists():
